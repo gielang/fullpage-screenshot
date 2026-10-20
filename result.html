@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Screenshot</title>
+  <style>
+    :root {
+      --accent: #673ce6;
+      --accent-hover: #5a30d6;
+      --accent-soft: #efe9fd;
+      --text: #1d1e20;
+      --muted: #6d7081;
+      --border: #e3e4ea;
+      --bg: #f2f3f6;
+      --radius: 10px;
+      --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+
+    /* ---------- Top bar ---------- */
+    .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
+              height: 60px; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--border); }
+    .brand { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px;
+             background: var(--accent); color: #fff; }
+    .info { min-width: 0; flex: 1; }
+    .title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; min-width: 0; }
+    .meta .url { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); text-decoration: none; }
+    .meta .url:hover { color: var(--accent); }
+    .chip { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px;
+           border: 1px solid var(--border); background: #fff; font-weight: 500; transition: background .15s, border-color .15s; }
+    .btn:hover:not(:disabled) { background: #f7f7fa; border-color: #d3d5de; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn svg { width: 16px; height: 16px; }
+    .btn.icon { width: 36px; padding: 0; justify-content: center; }
+
+    .split { display: inline-flex; position: relative; }
+    .split .main { border-radius: 8px 0 0 8px; background: var(--accent); border-color: var(--accent); color: #fff; }
+    .split .caret { border-radius: 0 8px 8px 0; width: 32px; padding: 0; justify-content: center; margin-left: 1px;
+                    background: var(--accent); border-color: var(--accent); color: #fff; }
+    .split .main:hover:not(:disabled), .split .caret:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    /* ---------- Dropdown menus ---------- */
+    .menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 220px; padding: 6px;
+            background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px;
+                 background: none; text-align: left; }
+    .menu-item:hover { background: var(--bg); }
+    .menu-item small { margin-left: auto; color: var(--muted); }
+    .settings { width: 300px; padding: 14px; }
+    .settings h4 { margin: 0 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .folder { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fafafb; }
+    .folder svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+    .folder .loc { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .folder-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .folder-actions .btn { height: 30px; padding: 0 10px; font-size: 13px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; cursor: pointer; user-select: none; }
+    .toggle span small { display: block; color: var(--muted); font-size: 12px; }
+    .switch { position: relative; flex: none; width: 34px; height: 20px; }
+    .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .switch i { position: absolute; inset: 0; border-radius: 999px; background: #d0d3dc; transition: background .15s; pointer-events: none; }
+    .switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+                       box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
+    .switch input:checked + i { background: var(--accent); }
+    .switch input:checked + i::after { transform: translateX(14px); }
+
+    /* ---------- Floating toolbar ---------- */
+    .toolbar-wrap { position: sticky; top: 72px; z-index: 15; display: flex; justify-content: center; padding: 12px 20px 0; pointer-events: none; }
+    .toolbar { pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 6px; background: #fff;
+               border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); flex-wrap: wrap; justify-content: center; }
+    .group { display: flex; align-items: center; gap: 2px; }
+    .sep { width: 1px; height: 24px; background: var(--border); margin: 0 6px; }
+    .tb { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px;
+          background: none; color: #3b3d4a; transition: background .12s, color .12s; }
+    .tb:hover:not(:disabled) { background: var(--bg); }
+    .tb.active { background: var(--accent-soft); color: var(--accent); }
+    .tb:disabled { opacity: .35; cursor: default; }
+    .tb svg { width: 18px; height: 18px; }
+
+    /* Tooltips */
+    [data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+                        padding: 4px 8px; border-radius: 6px; background: #1d1e20; color: #fff; font-size: 12px; font-weight: 500;
+                        white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s .25s; z-index: 40; }
+    [data-tip]:hover::after { opacity: 1; }
+
+    /* Color swatches */
+    .swatch { position: relative; width: 22px; height: 22px; margin: 0 2px; border-radius: 50%; border: 2px solid #fff; padding: 0;
+              box-shadow: 0 0 0 1px rgba(0,0,0,.15); background: var(--c); }
+    .swatch.active { box-shadow: 0 0 0 2px var(--accent); }
+    .custom-color { position: relative; width: 22px; height: 22px; margin: 0 2px; border-radius: 50%; overflow: hidden;
+                    box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+                    background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336); }
+    .custom-color.active { box-shadow: 0 0 0 2px var(--accent); }
+    .custom-color input { position: absolute; inset: -6px; width: 34px; height: 34px; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+
+    /* Size picker */
+    .size { width: 32px; }
+    .size span { display: block; border-radius: 50%; background: currentColor; }
+    .size[data-size="s"] span { width: 5px; height: 5px; }
+    .size[data-size="m"] span { width: 9px; height: 9px; }
+    .size[data-size="l"] span { width: 14px; height: 14px; }
+
+    /* ---------- Canvas area ---------- */
+    main { padding: 24px 32px 48px; display: flex; flex-direction: column; align-items: center; }
+    #parts { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 100%; }
+    .part { position: relative; max-width: 100%; line-height: 0; }
+    .part canvas { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 6px;
+                   box-shadow: 0 0 0 1px rgba(16,24,40,.06), 0 8px 30px rgba(16,24,40,.12); }
+    body.drawing .part canvas { cursor: crosshair; touch-action: none; }
+    body.texting .part canvas { cursor: text; }
+    .text-input { position: absolute; z-index: 5; min-width: 120px; padding: 0 2px; margin: 0; line-height: 1.15; resize: none; overflow: hidden;
+                  font-weight: 600; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                  background: rgba(255,255,255,.7); border: 1px dashed var(--accent); border-radius: 3px; outline: none; }
+
+    .loading { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 0; color: var(--muted); }
+    .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    #status { position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translate(-50%, 20px); max-width: min(560px, calc(100vw - 40px));
+              padding: 10px 16px; border-radius: 10px; background: #1d1e20; color: #fff; font-size: 13px; box-shadow: var(--shadow);
+              opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    #status.show { opacity: 1; transform: translate(-50%, 0); }
+    #status.error { background: #c62828; }
+
+    @media (max-width: 860px) {
+      .topbar { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+      .toolbar-wrap { top: 8px; position: relative; }
+      .btn .label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/></svg>
+    </div>
+    <div class="info">
+      <div class="title" id="title">Preparing screenshot…</div>
+      <div class="meta">
+        <a class="url" id="sub" target="_blank" rel="noopener"></a>
+        <span class="chip" id="dims" hidden></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="copy" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+        <span class="label">Copy</span>
+      </button>
+
+      <div class="split">
+        <button class="btn main" id="png" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span class="label">Download PNG</span>
+        </button>
+        <button class="btn caret" id="dlMenuBtn" disabled aria-label="More download options">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="dlMenu" hidden>
+          <button class="menu-item" id="pngItem">Download PNG <small>Lossless</small></button>
+          <button class="menu-item" id="jpg">Download JPG <small>Smaller file</small></button>
+        </div>
+      </div>
+
+      <div class="split">
+        <button class="btn icon" id="settingsBtn" aria-label="Save settings" data-tip="Save settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="menu settings" id="settingsMenu" hidden>
+          <h4>Save location</h4>
+          <div class="folder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span class="loc" id="loc"></span>
+          </div>
+          <div class="folder-actions">
+            <button class="btn" id="chooseFolder">Change folder…</button>
+            <button class="btn" id="resetFolder" hidden>Use Downloads</button>
+          </div>
+          <div class="divider"></div>
+          <label class="toggle">
+            <span>Ask where to save<small>Show a Save dialog every time</small></span>
+            <span class="switch"><input type="checkbox" id="ask" /><i></i></span>
+          </label>
+          <label class="toggle">
+            <span>Auto-save PNG<small>Save as soon as the capture opens</small></span>
+            <span class="switch"><input type="checkbox" id="autosave" /><i></i></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Floating annotation toolbar ===== -->
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="group" id="tools">
+        <button class="tb tool active" data-tool="pointer" data-tip="Pointer  V">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z"/></svg></button>
+        <button class="tb tool" data-tool="blur" data-tip="Blur  B">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1" opacity=".45"/><rect x="16" y="3" width="5" height="5" rx="1" opacity=".75"/><rect x="3" y="9.5" width="5" height="5" rx="1" opacity=".6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1" opacity=".35"/><rect x="3" y="16" width="5" height="5" rx="1" opacity=".3"/><rect x="9.5" y="16" width="5" height="5" rx="1" opacity=".7"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg></button>
+        <button class="tb tool" data-tool="text" data-tip="Text  T">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6V5h14v1M12 5v14M9 19h6"/></svg></button>
+        <button class="tb tool" data-tool="arrow" data-tip="Arrow  A">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M10 5h9v9"/></svg></button>
+        <button class="tb tool" data-tool="ellipse" data-tip="Circle  O">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="7.5"/></svg></button>
+        <button class="tb tool" data-tool="rect" data-tip="Box  R">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/></svg></button>
+      </div>
+
+      <span class="sep"></span>
+
+      <div class="group" id="swatches">
+        <button class="swatch" style="--c:#7b1fa2" data-color="#7b1fa2" data-tip="Purple"></button>
+        <button class="swatch" style="--c:#e53935" data-color="#e53935" data-tip="Red"></button>
+        <button class="swatch" style="--c:#fb8c00" data-color="#fb8c00" data-tip="Orange"></button>
+        <button class="swatch" style="--c:#2e7d32" data-color="#2e7d32" data-tip="Green"></button>
+        <button class="swatch" style="--c:#1e63e9" data-color="#1e63e9" data-tip="Blue"></button>
+        <button class="swatch" style="--c:#111111" data-color="#111111" data-tip="Black"></button>
+        <label class="custom-color" id="customColor" data-tip="Custom color"><input type="color" id="color" value="#7b1fa2" /></label>
+      </div>
+
+      <span class="sep"></span>
+
+      <div class="group" id="sizes">
+        <input type="hidden" id="size" value="m" />
+        <button class="tb size" data-size="s" data-tip="Thin"><span></span></button>
+        <button class="tb size active" data-size="m" data-tip="Medium"><span></span></button>
+        <button class="tb size" data-size="l" data-tip="Thick"><span></span></button>
+        <input type="checkbox" id="fill" hidden />
+        <button class="tb" id="fillBtn" data-tip="Fill shapes (solid block)">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="1.5" fill-opacity=".9"/></svg></button>
+      </div>
+
+      <span class="sep"></span>
+
+      <div class="group">
+        <button class="tb" id="undo" disabled data-tip="Undo  ⌘Z">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="tb" id="redo" disabled data-tip="Redo  ⇧⌘Z">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button class="tb" id="clear" disabled data-tip="Clear all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="loading" id="loading"><div class="spinner"></div>Stitching screenshot…</div>
+    <div id="parts"></div>
+  </main>
+  <div id="status" role="status"></div>
+  <script src="result.js"></script>
+</body>
+</html>
