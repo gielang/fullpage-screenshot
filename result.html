@@ -61,6 +61,10 @@
     .folder .loc { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .folder-actions { display: flex; gap: 6px; margin-top: 8px; }
     .folder-actions .btn { height: 30px; padding: 0 10px; font-size: 13px; }
+    .shortcut { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    .shortcut kbd { flex: none; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: #fafafb;
+                    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .shortcut kbd.unset { border-style: dashed; color: var(--muted); font-family: inherit; }
     .divider { height: 1px; background: var(--border); margin: 12px 0; }
     .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; cursor: pointer; user-select: none; }
     .toggle span small { display: block; color: var(--muted); font-size: 12px; }
@@ -124,6 +128,28 @@
     .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+
+    /* ---------- Debug panel ---------- */
+    .debug { width: min(1200px, 100%); margin: 0 auto 20px; padding: 14px 16px; background: #fff; border: 1px solid var(--border);
+             border-radius: var(--radius); box-shadow: var(--shadow); font-size: 12px; }
+    .debug h3 { margin: 0 0 8px; font-size: 13px; }
+    .debug .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .debug .row .btn { height: 28px; font-size: 12px; padding: 0 10px; }
+    .debug dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0 0 12px; }
+    .debug dt { color: var(--muted); }
+    .debug dd { margin: 0; word-break: break-word; }
+    .debug details { margin: 8px 0; }
+    .debug summary { cursor: pointer; font-weight: 600; }
+    .debug .tablewrap { max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; margin-top: 6px; }
+    .debug table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    .debug th, .debug td { padding: 3px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    .debug th { position: sticky; top: 0; background: #f7f7fa; }
+    .debug td.wrap { white-space: normal; min-width: 240px; }
+    .debug tr.chosen td { background: #efe9fd; font-weight: 600; }
+    .debug tr.bad td { background: #fdecea; }
+    .debug ul { margin: 4px 0 0; padding-left: 18px; }
+    .part canvas.debug-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: transparent; box-shadow: none; }
+
     /* Toast */
     #status { position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translate(-50%, 20px); max-width: min(560px, calc(100vw - 40px));
               padding: 10px 16px; border-radius: 10px; background: #1d1e20; color: #fff; font-size: 13px; box-shadow: var(--shadow);
@@ -173,7 +199,7 @@
       </div>
 
       <div class="split">
-        <button class="btn icon" id="settingsBtn" aria-label="Save settings" data-tip="Save settings">
+        <button class="btn icon" id="settingsBtn" aria-label="Settings" data-tip="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
         <div class="menu settings" id="settingsMenu" hidden>
@@ -195,6 +221,30 @@
             <span>Auto-save PNG<small>Save as soon as the capture opens</small></span>
             <span class="switch"><input type="checkbox" id="autosave" /><i></i></span>
           </label>
+          <div class="divider"></div>
+          <h4>Capture</h4>
+          <label class="toggle">
+            <span>Expand inner scroll areas<small>Show nested tables/panels in full (applies to the next capture)</small></span>
+            <span class="switch"><input type="checkbox" id="expand" /><i></i></span>
+          </label>
+          <label class="toggle">
+            <span>Hide sticky/fixed elements after first frame<small>Headers and banners appear once, at the top (next capture)</small></span>
+            <span class="switch"><input type="checkbox" id="hideFixed" /><i></i></span>
+          </label>
+          <label class="toggle">
+            <span>Capture wide content in full<small>Scroll inner areas sideways too, instead of clipping at their edge like the screen (next capture)</small></span>
+            <span class="switch"><input type="checkbox" id="wideContent" /><i></i></span>
+          </label>
+          <label class="toggle">
+            <span>Show debug info<small>Scroller detection and per-frame details</small></span>
+            <span class="switch"><input type="checkbox" id="debug" /><i></i></span>
+          </label>
+          <div class="divider"></div>
+          <h4>Keyboard shortcuts</h4>
+          <div id="shortcutList"></div>
+          <div class="folder-actions">
+            <button class="btn" id="editShortcuts">Change shortcuts…</button>
+          </div>
         </div>
       </div>
     </div>
@@ -257,6 +307,7 @@
 
   <main>
     <div class="loading" id="loading"><div class="spinner"></div>Stitching screenshot…</div>
+    <section class="debug" id="debugPanel" hidden></section>
     <div id="parts"></div>
   </main>
   <div id="status" role="status"></div>

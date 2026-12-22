@@ -1,10 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Full Page Screenshot",
-  "version": "1.0.0",
+  "version": "1.4.3",
   "description": "Capture a full-page screenshot of the current tab and save it locally as PNG or JPG.",
-  "permissions": ["activeTab", "scripting", "downloads", "storage"],
-  "background": { "service_worker": "background.js" },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "contextMenus"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "Capture full page",
     "default_icon": {
@@ -22,8 +30,14 @@
   },
   "commands": {
     "_execute_action": {
-      "suggested_key": { "default": "Alt+Shift+P", "mac": "Command+Shift+P" },
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Command+Shift+P"
+      },
       "description": "Capture full page"
+    },
+    "capture-area": {
+      "description": "Capture a scroll area (pick it with the mouse)"
     }
   }
 }
